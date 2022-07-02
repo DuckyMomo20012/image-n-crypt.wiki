@@ -169,14 +169,14 @@ access. (You can also see that I stored cookie as a global variable too).
 
 # 2. Login:
 
-> **⚠️ NOTE:** Whenever users log in or log out, that means the user's session
+> **:warning: NOTE:** Whenever users log in or log out, that means the user's session
 > is over, so the cookie will be reset. Also, the JWT token will be sent to the
 > blacklist.
 
 Currently, when we log in, the JWT token is stored on the client persistently ->
 Vulnerable to CSRF & XSS attacks.
 
-> **⚠️ NOTE:** Each form has its cookie, so when we send a GET request to
+> **:warning: NOTE:** Each form has its cookie, so when we send a GET request to
 > request a form to submit, we have to set a cookie for POST request
 
 <table>
@@ -211,7 +211,6 @@ def login(username, password) -> Tuple[str, int]:
     global access_token
     global userId
 
-    # NOTE: When login, cookie will be reset
     login_p = requests.post(
         "http://localhost:5000/api/v1/auth/login",
         data={"username": username, "password": password},
@@ -229,7 +228,7 @@ def login(username, password) -> Tuple[str, int]:
 
 # 3. Logout:
 
-> **⚠️ NOTE:** I have turned off CSRF protection for the logout route, so we
+> **:warning: NOTE:** I have turned off CSRF protection for the logout route, so we
 > don't have to request a CSRF key.
 
 - After user logged out, user's JWT token will be sent to block list (revoked),
@@ -269,6 +268,7 @@ def logout() -> Tuple[str, int]:
         "http://localhost:5000/api/v1/auth/logout",
         headers={"Authorization": f"Bearer {access_token}"},
     )
+
     return logout_p.text, logout_p.status_code
 ```
 
@@ -379,6 +379,7 @@ def listImage() -> Tuple[str, int]:
         f"http://localhost:5000/api/v1/users/{userId}/images",
         headers={"Authorization": f"Bearer {access_token}"},
     )
+
     return list_img_g.text, list_img_g.status_code
 ```
 
@@ -386,7 +387,7 @@ def listImage() -> Tuple[str, int]:
 
 # 6. Upload image:
 
-> **⚠️ NOTE:** Temporarily accepting .PNG image extension only.
+> **:warning: NOTE:** Temporarily accepting .PNG image extension only.
 
 When the user uploads an image (.png), the image is encrypted with a public key
 and returns the encrypted image along with the "quotient.txt". The quotient
@@ -459,6 +460,7 @@ def uploadImage(fileName) -> Tuple[str, int]:
                 "Authorization": f"Bearer {access_token}",
             },
         )
+
         return upload_img_p.text, upload_img_p.status_code
 ```
 
@@ -858,6 +860,7 @@ def getShareImageInfo(fileShare, sharedUserId) -> Tuple[str, int]:
             "Authorization": f"Bearer {access_token}",
         },
     )
+
     return permission_info_g.text, permission_info_g.status_code
 ```
 
@@ -986,8 +989,6 @@ def shareImage(fileShare, userPermission, role) -> Tuple[str, int]:
     global access_token
     global userId
 
-    # fileShare = "bicycle2_e.png"
-    # userPermission = "61dd6f75cb9aa4cea4a70f0c"
     name, ext = path.splitext(fileShare)
 
     permission_info_p = requests.post(
@@ -997,6 +998,7 @@ def shareImage(fileShare, userPermission, role) -> Tuple[str, int]:
             "Authorization": f"Bearer {access_token}",
         },
     )
+
     return permission_info_p.text, permission_info_p.status_code
 ```
 
@@ -1059,6 +1061,7 @@ def editImagePermissions(fileShare, sharedUserId, role) -> Tuple[str, int]:
             "Authorization": f"Bearer {access_token}",
         },
     )
+
     return permission_info_p.text, permission_info_p.status_code
 ```
 
